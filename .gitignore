@@ -1,0 +1,37 @@
+# Datasets and captures: linked in docs/data-sources.md, never committed
+*.csv
+*.pcap
+*.pcapng
+*.evtx
+datasets/
+
+# Virtual machines
+*.vmdk
+*.vmx
+*.vmem
+*.vmsd
+*.vmss
+*.nvram
+*.ova
+*.iso
+
+# Office documents and local notes
+*.docx
+*.pptx
+~$*
+REPO_PLAN.md
+
+# Secrets
+.env
+*.key
+*.pem
+*.p12
+*.keystore
+credentials*
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
