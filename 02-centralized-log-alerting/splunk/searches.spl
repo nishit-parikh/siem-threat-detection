@@ -1,0 +1,11 @@
+``` 1. SSH password guessing. Returns every failed login message on the Linux host. ```
+index=main host="nishit-VMware-Virtual-Platform" authentication failure
+
+``` 2. HTTP flood. Returns every request to the web server. ```
+index=main host="nishit-VMware-Virtual-Platform" sourcetype=apache_access
+
+``` 3. Failed Windows logons, including Remote Desktop. ```
+index=main host="WIN-GS5UR6RH9FK" EventCode=4625
+
+``` 4. New account (4720) or a member added to a local security group (4732). ```
+index=main host="WIN-GS5UR6RH9FK" (EventCode=4720 OR EventCode=4732)
