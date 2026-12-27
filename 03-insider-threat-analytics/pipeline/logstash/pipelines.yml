@@ -1,0 +1,10 @@
+# One pipeline per file. Configs that sit together in conf.d are merged into a single
+# pipeline, which sends every event to every output.
+- pipeline.id: access-logs
+  path.config: "/etc/logstash/insider-threat/access-logs.conf"
+- pipeline.id: employees
+  path.config: "/etc/logstash/insider-threat/employees.conf"
+- pipeline.id: resources
+  path.config: "/etc/logstash/insider-threat/resources.conf"
+- pipeline.id: offices
+  path.config: "/etc/logstash/insider-threat/offices.conf"

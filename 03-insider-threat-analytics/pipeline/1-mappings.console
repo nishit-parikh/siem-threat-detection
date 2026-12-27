@@ -1,0 +1,55 @@
+# Run in Kibana Dev Tools before starting Logstash.
+# Without these, IDs become analysed text and coordinates become plain numbers.
+
+PUT employees
+{
+  "settings": { "number_of_replicas": 0 },
+  "mappings": {
+    "properties": {
+      "EmployeeID":    { "type": "keyword" },
+      "Name":          { "type": "keyword" },
+      "Department":    { "type": "keyword" },
+      "StartDate":     { "type": "keyword" },
+      "EndDate":       { "type": "keyword" },
+      "home_location": { "type": "geo_point" }
+    }
+  }
+}
+
+PUT resources
+{
+  "settings": { "number_of_replicas": 0 },
+  "mappings": {
+    "properties": {
+      "ResourceID": { "type": "keyword" },
+      "Department": { "type": "keyword" }
+    }
+  }
+}
+
+PUT offices
+{
+  "settings": { "number_of_replicas": 0 },
+  "mappings": {
+    "properties": {
+      "Location":        { "type": "keyword" },
+      "office_location": { "type": "geo_point" }
+    }
+  }
+}
+
+PUT access-logs-raw
+{
+  "settings": { "number_of_replicas": 0 },
+  "mappings": {
+    "properties": {
+      "@timestamp":      { "type": "date" },
+      "EmployeeID":      { "type": "keyword" },
+      "Action":          { "type": "keyword" },
+      "ResourceID":      { "type": "keyword" },
+      "AccessIPAddress": { "type": "ip" },
+      "Result":          { "type": "keyword" },
+      "login_location":  { "type": "geo_point" }
+    }
+  }
+}

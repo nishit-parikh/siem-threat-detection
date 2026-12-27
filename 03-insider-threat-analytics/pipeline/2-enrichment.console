@@ -1,0 +1,139 @@
+# Run in Kibana Dev Tools, top to bottom, after both Logstash pipelines have finished.
+
+# 1. Lookup tables: employee -> department and end date, resource -> owning department
+PUT _enrich/policy/employee-lookup
+{
+  "match": {
+    "indices": "employees",
+    "match_field": "EmployeeID",
+    "enrich_fields": ["Department", "StartDate", "EndDate"]
+  }
+}
+
+PUT _enrich/policy/resource-lookup
+{
+  "match": {
+    "indices": "resources",
+    "match_field": "ResourceID",
+    "enrich_fields": ["Department"]
+  }
+}
+
+POST _enrich/policy/employee-lookup/_execute
+
+POST _enrich/policy/resource-lookup/_execute
+
+# 2. Detection fields, calculated once per event
+PUT _ingest/pipeline/access-log-enrichment
+{
+  "description": "Adds department, distance and leaver context to access events",
+  "processors": [
+    {
+      "enrich": {
+        "policy_name": "employee-lookup",
+        "field": "EmployeeID",
+        "target_field": "_employee",
+        "ignore_missing": true
+      }
+    },
+    {
+      "enrich": {
+        "policy_name": "resource-lookup",
+        "field": "ResourceID",
+        "target_field": "_resource",
+        "ignore_missing": true
+      }
+    },
+    {
+      "script": {
+        "description": "Department match, only for events that touch a department resource",
+        "source": """
+          ctx.employee_known = ctx._employee != null;
+          if (ctx._employee != null) { ctx.employee_dept = ctx._employee.Department; }
+          if (ctx._resource != null) { ctx.resource_department = ctx._resource.Department; }
+          if (ctx.employee_dept != null && ctx.resource_department != null) {
+            ctx.cross_department = !ctx.employee_dept.equals(ctx.resource_department);
+          }
+        """
+      }
+    },
+    {
+      "script": {
+        "description": "Flag activity after the employee's last day, not everything they ever did",
+        "if": "ctx._employee?.EndDate != null",
+        "source": """
+          DateTimeFormatter f = DateTimeFormatter.ofPattern('M/d/yy');
+          ZoneId zone = ZoneId.of('America/New_York');
+          LocalDate lastDay = LocalDate.parse(ctx._employee.EndDate, f);
+          LocalDate eventDay = ZonedDateTime.parse(ctx['@timestamp']).withZoneSameInstant(zone).toLocalDate();
+          ctx.employee_end_date = lastDay.toString();
+          ctx.after_end_date = eventDay.isAfter(lastDay);
+        """
+      }
+    },
+    {
+      "script": {
+        "description": "Great-circle distance in km to the closest office",
+        "if": "ctx.login_location?.lat != null",
+        "params": {
+          "offices": [
+            { "name": "Charlotte (HQ)", "lat": 35.228719, "lon": -80.82172 },
+            { "name": "Paris",          "lat": 48.829383, "lon": 2.32779 },
+            { "name": "Luxembourg",     "lat": 49.623375, "lon": 6.161661 },
+            { "name": "London",         "lat": 51.52111,  "lon": -0.118511 }
+          ]
+        },
+        "source": """
+          double lat = Math.toRadians(Double.parseDouble(ctx.login_location.lat.toString()));
+          double lon = Math.toRadians(Double.parseDouble(ctx.login_location.lon.toString()));
+          double best = Double.MAX_VALUE;
+          for (def o : params.offices) {
+            double olat = Math.toRadians(o.lat);
+            double olon = Math.toRadians(o.lon);
+            double h = Math.pow(Math.sin((olat - lat) / 2), 2)
+                     + Math.cos(lat) * Math.cos(olat) * Math.pow(Math.sin((olon - lon) / 2), 2);
+            double km = 12742 * Math.asin(Math.sqrt(h));
+            if (km < best) { best = km; ctx.nearest_office = o.name; }
+          }
+          ctx.nearest_office_km = Math.round(best);
+        """
+      }
+    },
+    { "remove": { "field": ["_employee", "_resource"], "ignore_missing": true } }
+  ]
+}
+
+# 3. Explicit mapping, so coordinates are geo_point and IDs can be aggregated
+PUT access-logs
+{
+  "settings": { "number_of_shards": 1, "number_of_replicas": 0 },
+  "mappings": {
+    "properties": {
+      "@timestamp":          { "type": "date" },
+      "EmployeeID":          { "type": "keyword" },
+      "Action":              { "type": "keyword" },
+      "ResourceID":          { "type": "keyword" },
+      "AccessIPAddress":     { "type": "ip" },
+      "Result":              { "type": "keyword" },
+      "login_location":      { "type": "geo_point" },
+      "employee_known":      { "type": "boolean" },
+      "employee_dept":       { "type": "keyword" },
+      "employee_end_date":   { "type": "keyword" },
+      "resource_department": { "type": "keyword" },
+      "cross_department":    { "type": "boolean" },
+      "after_end_date":      { "type": "boolean" },
+      "nearest_office":      { "type": "keyword" },
+      "nearest_office_km":   { "type": "integer" }
+    }
+  }
+}
+
+# 4. Copy the parsed events through the enrichment pipeline
+POST _reindex?wait_for_completion=false
+{
+  "source": {
+    "index": "access-logs-raw",
+    "_source": ["@timestamp", "EmployeeID", "Action", "ResourceID", "AccessIPAddress", "Result", "login_location"]
+  },
+  "dest": { "index": "access-logs", "pipeline": "access-log-enrichment" }
+}
