@@ -41,16 +41,6 @@ records. Searches that failed are kept in, with the reason they failed.
 
 The machines and log flow are described in [architecture](docs/architecture.md).
 
-## What did not work
-
-Each module README ends with its known problems. The main ones:
-
-- The registry hunt searched for the wrong event and missed the attack. Its rule raised two false alerts.
-- The rewritten rules in module 01 were checked against exported logs, but never run as live rules.
-- The first import of the DNS captures mixed all four together, so its charts are wrong. They are kept and
-  marked.
-- The detection rules in modules 04 and 05 were tested on the same data they were built from.
-
 ## About this repository
 
 - All attacks ran in an isolated VMware environment, against machines built for this project.
