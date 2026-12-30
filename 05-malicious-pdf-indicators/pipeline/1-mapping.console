@@ -1,0 +1,46 @@
+# Run in Kibana Dev Tools before starting Logstash.
+# Without this, Kibana treats the numbers as text and can only count rows, not average them.
+
+PUT pdf-features
+{
+  "settings": { "number_of_replicas": 0 },
+  "mappings": {
+    "properties": {
+      "file_hash":         { "type": "keyword" },
+      "pdf_size_kb":       { "type": "integer" },
+      "pages":             { "type": "integer" },
+      "xref_length":       { "type": "integer" },
+      "title_characters":  { "type": "integer" },
+      "is_encrypted":      { "type": "integer" },
+      "embedded_files":    { "type": "integer" },
+      "images":            { "type": "integer" },
+      "text":              { "type": "keyword" },
+      "obj":               { "type": "integer" },
+      "endobj":            { "type": "integer" },
+      "stream":            { "type": "integer" },
+      "endstream":         { "type": "integer" },
+      "xref":              { "type": "integer" },
+      "trailer":           { "type": "integer" },
+      "startxref":         { "type": "integer" },
+      "page_no":           { "type": "integer" },
+      "encrypt":           { "type": "integer" },
+      "header":            { "type": "keyword" },
+      "objstm":            { "type": "integer" },
+      "js":                { "type": "integer" },
+      "javascript":        { "type": "integer" },
+      "aa":                { "type": "integer" },
+      "open_action":       { "type": "integer" },
+      "acroform":          { "type": "integer" },
+      "jbig2decode":       { "type": "integer" },
+      "richmedia":         { "type": "integer" },
+      "launch":            { "type": "integer" },
+      "embedded_file":     { "type": "integer" },
+      "xfa":               { "type": "integer" },
+      "colors":            { "type": "integer" },
+      "metadata_size":     { "type": "integer" },
+      "class":             { "type": "keyword" },
+      "extraction_failed": { "type": "boolean" },
+      "header_valid":      { "type": "boolean" }
+    }
+  }
+}
