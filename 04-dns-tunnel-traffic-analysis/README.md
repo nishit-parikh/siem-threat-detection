@@ -42,7 +42,7 @@ Closest MITRE ATT&CK techniques: T1071.004 DNS, T1572 Protocol Tunneling.
 flowchart LR
   W[Wireshark<br/>CSV export] --> L[Logstash<br/>label from file name]
   L --> E[(dns-tunnel-packets)]
-  E --> Q[ES&#124;QL queries]
+  E --> Q["ES|QL queries"]
 ```
 
 The capture name and the label come from the file name, so packets from one capture cannot be stored

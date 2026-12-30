@@ -37,7 +37,7 @@ flowchart LR
   R --> E[Enrichment pipeline]
   T --> E
   E --> F[(access-logs)]
-  F --> K[Kibana map, KQL, ES&#124;QL]
+  F --> K["Kibana map, KQL, ES|QL"]
 ```
 
 | Field added | Meaning | Used for |

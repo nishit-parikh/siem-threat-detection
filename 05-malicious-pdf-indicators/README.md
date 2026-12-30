@@ -33,7 +33,7 @@ Closest MITRE ATT&CK technique: T1204.002 User Execution: Malicious File.
 flowchart LR
   C[Feature table<br/>CSV] --> L[Logstash<br/>clean and type]
   L --> E[(pdf-features)]
-  E --> Q[ES&#124;QL queries]
+  E --> Q["ES|QL queries"]
 ```
 
 All queries are in [`detections.md`](queries/detections.md).
