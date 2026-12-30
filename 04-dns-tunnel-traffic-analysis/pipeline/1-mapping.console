@@ -1,0 +1,21 @@
+# Run in Kibana Dev Tools before starting Logstash.
+# One index for all four captures. "capture" and "label" say where each packet came from.
+
+PUT dns-tunnel-packets
+{
+  "settings": { "number_of_replicas": 0 },
+  "mappings": {
+    "properties": {
+      "capture":     { "type": "keyword" },
+      "label":       { "type": "keyword" },
+      "no":          { "type": "integer" },
+      "time":        { "type": "double" },
+      "source":      { "type": "ip" },
+      "destination": { "type": "ip" },
+      "protocol":    { "type": "keyword" },
+      "length":      { "type": "integer" },
+      "info":        { "type": "text" },
+      "doh_request": { "type": "boolean" }
+    }
+  }
+}
